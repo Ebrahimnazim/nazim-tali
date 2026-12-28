@@ -13,6 +13,6 @@ jobs:
         run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: nazim-tali-1.0.6-apk
+          name: shohoj-tali-1.0.8-apk
           path: |
             app/build/outputs/apk/debug/*.apk
