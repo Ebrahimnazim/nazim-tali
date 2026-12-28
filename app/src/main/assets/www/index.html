@@ -895,15 +895,24 @@ function share(c, t) {
 /* =====================================================================
    MODALS: PROFILE, BACKUP, RESTORE, SUPPORT, FORGOT PASSWORD, ADMIN LOGIN
    ===================================================================== */
+var navDepth=0;
+function closeSheets(){[].forEach.call(document.querySelectorAll(".modal"),function(x){x.remove();});}
 function modal(html, onready) {
+  closeSheets();
   var m = document.createElement("div"); m.className = "modal";
   m.innerHTML = '<div class="sheet">' + html + '</div>';
-  m.onclick = function(e) { if (e.target === m) m.remove(); };
+  m.onclick = function(e) { if (e.target === m) { m.remove(); if(navDepth>0){navDepth=0;history.back();} } };
   document.body.appendChild(m);
+  if(navDepth===0 && view!=="auth"){try{history.pushState({tali:"sheet"},"","#sheet");navDepth=1;}catch(e){}}
   wireEyes(m);
   onready(m);
   return m;
 }
+document.addEventListener("click",function(e){
+  if(view==="auth"||view==="home")return;
+  if(e.target.closest("button,input,textarea,select,a,label,.card,.row,.menuitem,.modal,.bnav,[onclick]"))return;
+  goHome();
+});
 function ask(msg, yes) {
   modal('<h2>' + esc(msg) + '</h2><button class="btn red" id="y">হ্যাঁ, মুছে ফেলুন</button><button class="btn plain" id="n">না, থাক</button>', function(m) {
     m.querySelector("#y").onclick = function() { m.remove(); yes(); };
@@ -1000,12 +1009,14 @@ function forgotPassModal() {
    ===================================================================== */
 function openCust(id) {
   cur = id; view = "cust";
-  if (location.hash !== "#customer") location.hash = "customer";
+  if(navDepth===0){try{history.pushState({tali:"customer"},"","#customer");navDepth=1;}catch(e){}} else {try{history.replaceState({tali:"customer"},"","#customer");}catch(e){}}
   render(); window.scrollTo(0, 0);
 }
 function goHome() {
-  view = "home"; render(); window.scrollTo(0, 0);
-  if (location.hash === "#customer") history.back();
+  closeSheets();
+  var had=navDepth>0||location.hash==="#customer"||location.hash==="#sheet";
+  navDepth=0; view = "home"; render(); window.scrollTo(0, 0);
+  if (had) history.back();
 }
 function delCust(id) {
   var c = S.customers.filter(function(x) { return x.id === id; })[0]; if (!c) return;
@@ -1321,9 +1332,9 @@ function render() {
 }
 
 window.addEventListener("hashchange", function() {
-  [].forEach.call(document.querySelectorAll(".modal"), function(x) { x.remove(); });
-  if (location.hash !== "#customer" && view === "cust") { view = "home"; render(); }
-  else if (location.hash === "#customer" && view === "home" && cur && find()) { view = "cust"; render(); }
+  if(location.hash==="#sheet")return;
+  navDepth=0; closeSheets();
+  if(view!=="auth" && view!=="home"){view="home";render();window.scrollTo(0,0);}
 });
 try { if (location.hash && location.hash.indexOf("#s=") !== 0) history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
 
