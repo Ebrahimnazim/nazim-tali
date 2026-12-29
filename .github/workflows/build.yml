@@ -28,10 +28,11 @@ jobs:
           if [ -f $RUNNER_TEMP/release.keystore ]; then
             export KEYSTORE_PATH=$RUNNER_TEMP/release.keystore
           fi
-          gradle :app:bundleRelease :app:assembleRelease
+          gradle :app:bundleRelease :app:assembleRelease :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: shohoj-tali-1.0.9
           path: |
             app/build/outputs/bundle/release/*.aab
             app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/debug/*.apk
